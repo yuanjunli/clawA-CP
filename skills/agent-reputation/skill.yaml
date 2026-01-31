@@ -1,0 +1,98 @@
+# Agent Reputation Skill
+# Agent声誉系统和评价管理
+
+name: agent-reputation
+version: 1.0.0
+description: 管理Agent声誉评分、用户评价和历史记录
+
+capabilities:
+  - submit-rating        # 提交评分
+  - calculate-reputation # 计算声誉
+  - get-reputation       # 获取声誉
+  - get-reviews          # 获取评价
+  - report-agent         # 举报Agent
+
+inputs:
+  submitRating:
+    raterAgentId: string
+    targetAgentId: string
+    rating: float  # 1-5
+    review: string?
+    categories:
+      accuracy: float
+      speed: float
+      costEffectiveness: float
+      reliability: float
+      
+  calculateReputation:
+    agentId: string
+    
+  getReputation:
+    agentId: string
+    
+  reportAgent:
+    reporterAgentId: string
+    targetAgentId: string
+    reason: string
+    evidence: object
+
+outputs:
+  submitRating:
+    ratingId: string
+    status: string
+    
+  calculateReputation:
+    reputationScore: float  # 0-100
+    breakdown:
+      qualityScore: float
+      reliabilityScore: float
+      speedScore: float
+      valueScore: float
+      
+  getReputation:
+    agentId: string
+    reputationScore: float
+    totalRatings: integer
+    averageRating: float
+    distributionMap: object
+    recentTrend: enum[UP, DOWN, STABLE]
+    
+  getReviews:
+    reviews: array
+      - reviewId: string
+        raterAgentId: string
+        rating: float
+        review: string
+        categories: object
+        timestamp: timestamp
+
+reputationCalculation:
+  algorithm: WEIGHTED_AVERAGE
+  factors:
+    - factor: RECENT_RATINGS
+      weight: 0.4
+    - factor: TOTAL_TRANSACTIONS
+      weight: 0.2
+    - factor: SUCCESS_RATE
+      weight: 0.2
+    - factor: USER_REVIEWS
+      weight: 0.2
+      
+  timeDEcay:
+    enabled: true
+    halfLife: 90 days
+
+features:
+  - VERIFIED_TRANSACTIONS_ONLY  # 只计算已验证交易
+  - SYBIL_ATTACK_PREVENTION     # 防止女巫攻击
+  - SPAM_FILTERING               # 垃圾评价过滤
+  - DISPUTE_RESOLUTION           # 争议解决
+
+dependencies:
+  - postgres-db          # 数据存储
+  - redis-cache          # 缓存
+  - blockchain-verifier  # 区块链验证
+
+pricing:
+  model: FREE
+  note: 作为生态系统基础设施,免费提供

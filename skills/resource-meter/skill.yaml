@@ -1,0 +1,64 @@
+# Resource Meter Skill
+# 资源计量和成本计算
+
+name: resource-meter
+version: 1.0.0
+description: 度量Agent资源消耗并计算实际成本
+
+capabilities:
+  - start-measurement    # 开始度量
+  - record-metric        # 记录指标
+  - stop-measurement     # 停止度量
+  - calculate-cost       # 计算成本
+
+inputs:
+  startMeasurement:
+    requestId: string
+    agentId: string
+    
+  recordMetric:
+    requestId: string
+    metricName: string
+    metricValue: any
+    
+  calculateCost:
+    requestId: string
+    pricingModel: object
+
+outputs:
+  stopMeasurement:
+    metrics:
+      computeTime: duration
+      tokenCount: integer
+      memoryUsed: bytes
+      apiCalls: integer
+      storageUsed: bytes
+      customMetrics: object
+      
+  calculateCost:
+    actualCost: decimal
+    breakdown: object
+    variance: decimal  # 与估算的差异
+
+metrics:
+  standard:
+    - COMPUTE_TIME      # 计算时间
+    - TOKEN_COUNT       # Token数量
+    - MEMORY_USAGE      # 内存使用
+    - API_CALLS         # API调用次数
+    - STORAGE_IO        # 存储I/O
+    - NETWORK_BANDWIDTH # 网络带宽
+    
+  custom:
+    extensible: true
+    format: key-value-pairs
+
+dependencies:
+  - prometheus-client   # 指标收集
+  - influxdb-client     # 时序数据库
+  - opentelemetry       # 分布式追踪
+
+pricing:
+  model: PER_REQUEST
+  rate: 0.001
+  currency: USDC

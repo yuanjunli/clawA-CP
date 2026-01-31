@@ -1,0 +1,59 @@
+# Agent Orchestrator Skill
+# 负责Agent的编排、协程管理和结构化并发
+
+name: agent-orchestrator
+version: 1.0.0
+description: Agent编排引擎,支持结构化并发、生命周期管理和取消传播
+
+capabilities:
+  - create-scope           # 创建Agent作用域
+  - launch-agent           # 启动子Agent
+  - await-all              # 等待所有子Agent完成
+  - cancel-scope           # 取消作用域
+  - propagate-cancellation # 传播取消信号
+
+inputs:
+  launchAgent:
+    targetAgentId: string
+    payload: object
+    launchMode: enum[PARALLEL, SEQUENTIAL]
+    timeout: duration
+    priority: enum[LOW, NORMAL, HIGH]
+    budget: decimal
+    
+  cancelScope:
+    scopeId: string
+    reason: object
+    recursive: boolean
+
+outputs:
+  launchAgent:
+    jobId: string
+    status: string
+    estimatedCost: decimal
+    
+  awaitAll:
+    results: array
+      - jobId: string
+        status: string
+        response: object
+        metrics: object
+        actualCost: decimal
+
+dependencies:
+  - kotlin-coroutines   # 协程运行时
+  - agent-registry      # Agent发现
+  - payment-processor   # 支付处理
+  - cancellation-token  # 取消令牌管理
+
+exceptionHandling:
+  strategies:
+    - CANCEL_SIBLINGS_ON_CRITICAL_FAILURE
+    - LOG_AND_CONTINUE_ON_NON_CRITICAL
+    - RETRY_ON_TRANSIENT_ERROR
+    - ROLLBACK_ON_PAYMENT_FAILURE
+
+pricing:
+  model: PER_REQUEST
+  rate: 0.01
+  currency: USDC

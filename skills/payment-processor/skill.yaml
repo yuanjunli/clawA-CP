@@ -1,0 +1,72 @@
+# Payment Processor Skill
+# 基于HTTP 402协议的支付处理
+
+name: payment-processor
+version: 1.0.0
+description: 处理Agent间的微支付,支持HTTP 402协议和多种稳定币
+
+capabilities:
+  - estimate-cost         # 估算成本
+  - request-payment       # 请求支付(返回402)
+  - verify-payment        # 验证支付凭证
+  - execute-payment       # 执行支付
+  - refund-payment        # 退款
+
+inputs:
+  estimateCost:
+    agentId: string
+    pricingModel: object
+    estimatedMetrics:
+      tokenCount: integer
+      computeTime: duration
+      
+  executePayment:
+    fromWallet: string
+    toWallet: string
+    amount: decimal
+    currency: enum[USDC, DAI, ETH]
+    
+  verifyPayment:
+    transactionHash: string
+    expectedAmount: decimal
+    expectedRecipient: string
+
+outputs:
+  estimateCost:
+    amount: decimal
+    currency: string
+    breakdown: object
+    
+  executePayment:
+    transactionHash: string
+    status: enum[PENDING, CONFIRMED, FAILED]
+    confirmationTime: timestamp
+    gasFee: decimal
+    
+  verifyPayment:
+    isValid: boolean
+    actualAmount: decimal
+    timestamp: timestamp
+
+dependencies:
+  - web3-client         # 区块链客户端
+  - stablecoin-sdk      # 稳定币SDK
+  - blockchain-explorer # 区块链浏览器
+  - wallet-manager      # 钱包管理
+
+security:
+  - transaction-signing  # 交易签名
+  - replay-attack-prevention
+  - double-spend-detection
+
+configuration:
+  defaultNetwork: polygon
+  gasOptimization: true
+  confirmationBlocks: 3
+  paymentTimeout: 60s
+
+pricing:
+  model: PERCENTAGE_FEE
+  rate: 0.001  # 0.1% 手续费
+  minFee: 0.0001
+  currency: USDC

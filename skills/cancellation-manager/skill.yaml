@@ -1,0 +1,68 @@
+# Cancellation Manager Skill
+# 管理协程取消和信号传播
+
+name: cancellation-manager
+version: 1.0.0
+description: 管理Agent协程的取消令牌和取消信号传播
+
+capabilities:
+  - create-token         # 创建取消令牌
+  - register-callback    # 注册取消回调
+  - cancel-token         # 取消令牌
+  - propagate-cancel     # 传播取消信号
+  - check-cancellation   # 检查是否已取消
+
+inputs:
+  createToken:
+    scopeId: string
+    parentToken: string?  # 可选的父令牌
+    
+  cancelToken:
+    token: string
+    reason: object
+    propagateToChildren: boolean
+    
+  registerCallback:
+    token: string
+    callbackUrl: string
+    priority: enum[LOW, NORMAL, HIGH]
+
+outputs:
+  createToken:
+    token: string
+    scopeId: string
+    
+  propagateCancel:
+    affectedTokens: array
+    affectedAgents: array
+    notificationsSent: integer
+    
+  checkCancellation:
+    isCancelled: boolean
+    cancellationReason: object?
+    cancelledAt: timestamp?
+
+cancellationReasons:
+  - PARENT_CANCELLED        # 父协程取消
+  - TIMEOUT_EXCEEDED        # 超时
+  - SIBLING_FAILED          # 兄弟协程失败
+  - PAYMENT_FAILED          # 支付失败
+  - USER_REQUESTED          # 用户请求
+  - RESOURCE_EXHAUSTED      # 资源耗尽
+  - EXCEPTION_OCCURRED      # 异常发生
+
+dependencies:
+  - redis-pubsub           # 发布订阅
+  - websocket-server       # 实时通知
+  - callback-dispatcher    # 回调分发
+
+features:
+  - hierarchical-cancellation  # 层级取消
+  - graceful-shutdown          # 优雅关闭
+  - cleanup-hooks              # 清理钩子
+  - timeout-management         # 超时管理
+
+pricing:
+  model: PER_TOKEN
+  rate: 0.0001
+  currency: USDC

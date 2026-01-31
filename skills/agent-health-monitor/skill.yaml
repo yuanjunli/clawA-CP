@@ -1,0 +1,88 @@
+# Agent Health Monitor Skill
+# Agent健康检查和质量评估
+
+name: agent-health-monitor
+version: 1.0.0
+description: 监控Agent健康状态、性能指标和服务质量
+
+capabilities:
+  - health-check         # 健康检查
+  - quality-assessment   # 质量评估
+  - performance-metrics  # 性能指标
+  - alert-management     # 告警管理
+
+inputs:
+  healthCheck:
+    agentId: string
+    timeout: duration
+    
+  qualityAssessment:
+    agentId: string
+    timeWindow: duration  # 评估时间窗口
+    
+  performanceMetrics:
+    agentId: string
+    metricsType: array  # 指标类型列表
+
+outputs:
+  healthCheck:
+    status: enum[HEALTHY, DEGRADED, UNHEALTHY, UNKNOWN]
+    responseTime: duration
+    lastCheckTime: timestamp
+    errorMessage: string?
+    
+  qualityAssessment:
+    qualityScore: float  # 0-1
+    successRate: float
+    averageLatency: duration
+    reliabilityScore: float
+    reputation: float
+    
+  performanceMetrics:
+    metrics:
+      requestsPerSecond: float
+      averageResponseTime: duration
+      p50Latency: duration
+      p95Latency: duration
+      p99Latency: duration
+      errorRate: float
+      availability: float
+
+healthChecks:
+  interval: 30s
+  timeout: 5s
+  failureThreshold: 3
+  successThreshold: 2
+  
+qualityMetrics:
+  - SUCCESS_RATE         # 成功率
+  - RESPONSE_TIME        # 响应时间
+  - AVAILABILITY         # 可用性
+  - CONSISTENCY          # 一致性
+  - REPUTATION           # 声誉
+  - USER_SATISFACTION    # 用户满意度
+
+alerts:
+  conditions:
+    - HEALTH_STATUS_UNHEALTHY
+    - SUCCESS_RATE_BELOW_THRESHOLD
+    - RESPONSE_TIME_EXCEEDS_SLA
+    - ERROR_RATE_SPIKE
+    
+  channels:
+    - webhook
+    - email
+    - slack
+    - pagerduty
+
+dependencies:
+  - prometheus          # 指标收集
+  - grafana             # 可视化
+  - alertmanager        # 告警管理
+  - elasticsearch       # 日志分析
+
+pricing:
+  model: PER_AGENT
+  rate: 5.00
+  billingPeriod: monthly
+  currency: USDC

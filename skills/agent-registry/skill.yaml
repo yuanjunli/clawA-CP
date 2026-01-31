@@ -1,0 +1,51 @@
+# Agent Registry Skill
+# 负责Agent的注册、发现和健康检查
+
+name: agent-registry
+version: 1.0.0
+description: Agent注册与发现服务,支持能力匹配和服务发现
+
+capabilities:
+  - register-agent      # 注册新的Agent
+  - discover-agent      # 按能力发现Agent
+  - health-check        # 健康检查
+  - unregister-agent    # 注销Agent
+
+inputs:
+  register:
+    agentId: string
+    capability: object
+    economicProfile: object
+    endpoint: string
+    healthCheckEndpoint: string
+    
+  discover:
+    capabilityQuery:
+      requiredCapabilities: array
+      maxPrice: decimal
+      maxLatency: duration
+      minQuality: float
+
+outputs:
+  register:
+    registrationId: string
+    status: string
+    
+  discover:
+    agents: array
+      - agentId: string
+        capability: object
+        economicProfile: object
+        endpoint: string
+        healthStatus: object
+        qualityScore: float
+
+dependencies:
+  - consul-client      # 服务发现后端
+  - redis-cache        # 缓存层
+  - postgres-store     # 持久化存储
+
+pricing:
+  model: SUBSCRIPTION
+  monthlyRate: 100.00
+  currency: USDC

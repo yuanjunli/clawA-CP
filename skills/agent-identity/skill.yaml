@@ -1,0 +1,82 @@
+# Agent Identity Skill
+# Agent身份认证和授权
+
+name: agent-identity
+version: 1.0.0
+description: 管理Agent身份、证书、签名和访问控制
+
+capabilities:
+  - generate-identity    # 生成身份
+  - sign-message         # 签名消息
+  - verify-signature     # 验证签名
+  - issue-certificate    # 颁发证书
+  - revoke-certificate   # 吊销证书
+  - check-authorization  # 检查授权
+
+inputs:
+  generateIdentity:
+    agentName: string
+    organizationId: string?
+    
+  signMessage:
+    agentId: string
+    message: bytes
+    
+  verifySignature:
+    agentId: string
+    message: bytes
+    signature: bytes
+    
+  checkAuthorization:
+    callerAgentId: string
+    targetAgentId: string
+    operation: string
+
+outputs:
+  generateIdentity:
+    agentId: string
+    publicKey: string
+    privateKey: string  # 加密返回
+    certificate: string?
+    
+  signMessage:
+    signature: bytes
+    algorithm: string
+    
+  verifySignature:
+    isValid: boolean
+    signerAgentId: string
+    
+  checkAuthorization:
+    isAuthorized: boolean
+    reason: string?
+    grantedCapabilities: array
+
+security:
+  keyGeneration:
+    algorithm: ECDSA
+    curve: secp256k1
+    keySize: 256
+    
+  certificateAuthority:
+    enabled: true
+    validityPeriod: 365 days
+    
+  accessControl:
+    model: RBAC  # Role-Based Access Control
+    policies:
+      - ALLOW_LISTED_CALLERS
+      - REQUIRE_CAPABILITIES
+      - RATE_LIMIT_PER_CALLER
+      - QUOTA_LIMIT_PER_CALLER
+
+dependencies:
+  - openssl              # 加密库
+  - jwt-library          # JWT令牌
+  - oauth2-server        # OAuth2认证
+  - acl-manager          # 访问控制列表
+
+pricing:
+  model: SUBSCRIPTION
+  monthlyRate: 50.00
+  currency: USDC
